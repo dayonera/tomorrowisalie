@@ -8,7 +8,7 @@ const fs = require('fs');
 (async () => {
   const [id, out, a3, a4, a5] = process.argv.slice(2);
   const sheet = a3 === 'sheet';
-  const w = Number((sheet ? a5 : a3) || 1920), h = Number((sheet ? process.argv[8] : a4) || 1080);
+  const w = Number((sheet ? a5 : a3) || 1920), h = Number((sheet ? process.argv[7] : a4) || 1080);
   const fps = Number((!sheet && a5) || 60);
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });

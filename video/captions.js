@@ -51,6 +51,37 @@ const CAPTIONS = {
   '12': [
     { t0: 0.1, t1: 1.2,  en: 'DAY ONE IS [[TODAY.]]', fr: 'LE JOUR 1, C\'EST [[AUJOURD\'HUI.]]', pos: 'bottom' },
   ],
+  't01': [
+    { en: 'YOU\'RE NOT [[BUSY.]]', a0: 0.15, ad: 0.85, t0: 0.05, t1: 1.22 },
+    { en: 'YOU\'RE JUST [[SCARED AS F*CK.]]', a0: 1.35, ad: 1.5, t0: 1.28, t1: 3.18, noExit: true },
+  ],
+  't02': [
+    { en: 'NOBODY\'S COMING TO [[SAVE YOU.]]', a0: 0.2, ad: 1.7, t0: 0.1, t1: 2.2 },
+    { en: 'GET YOUR LAZY [[A**]] UP.', a0: 2.5, ad: 1.5, t0: 2.4, t1: 4.78, noExit: true },
+  ],
+  't03': [
+    { en: 'I\'LL START [[MONDAY.]]', a0: 0.3, ad: 1.2, t0: 0.2, t1: 2.2 },
+    { en: 'MONDAY IS [[BULLSH*T.]]', a0: 2.4, ad: 1.5, t0: 2.3, t1: 4.98, noExit: true },
+  ],
+  't04': [
+    { en: 'EVERY DAY YOU [[WAIT,]]', a0: 0.2, ad: 1.2, t0: 0.1, t1: 1.9 },
+    { en: 'SOMEONE [[WORSE]] PASSES YOU.', a0: 2.0, ad: 1.9, t0: 1.95, t1: 4.98, noExit: true },
+  ],
+  't05': [
+    { en: 'MOTIVATION IS [[TRASH.]]', a0: 0.2, ad: 1.3, t0: 0.1, t1: 2.0 },
+    { en: 'DISCIPLINE IS A [[F*CKING]] DECISION.', a0: 2.15, ad: 2.3, t0: 2.1, t1: 4.98, noExit: true },
+  ],
+  't06': [
+    { en: 'DO IT [[SCARED.]]', a0: 0.35, ad: 0.8, t0: 0.25, t1: 1.38 },
+    { en: 'DO IT [[TIRED.]]', a0: 1.55, ad: 0.8, t0: 1.45, t1: 2.58 },
+    { en: 'DO IT [[BAD.]]', a0: 2.75, ad: 0.7, t0: 2.65, t1: 3.78 },
+    { en: 'JUST [[F*CKING START.]]', a0: 3.95, ad: 1.3, t0: 3.85, t1: 5.48, noExit: true },
+  ],
+  't07': [
+    { en: 'DAY ONE IS [[TODAY.]]', a0: 0.3, ad: 1.2, t0: 0.2, t1: 1.9 },
+    { en: 'WANT THE [[GUIDE?]]', a0: 2.2, ad: 0.9, t0: 2.1, t1: 3.2 },
+    { en: 'COMMENT [[DAY ONE]]', a0: 3.3, ad: 1.1, t0: 3.2, t1: 5.68, noExit: true, size: 1.1 },
+  ],
   '13': [
     { t0: 0, t1: 1, en: 'WANT THE [[GUIDE?]]', fr: 'TU VEUX LE [[GUIDE ?]]', y: 430 },
     { t0: 0, t1: 1, en: 'COMMENT [[DAY ONE]]', fr: 'COMMENTE [[DAY ONE]]', y: 430, size: 1.25, hold: true, noExit: true },
@@ -71,7 +102,7 @@ function drawCaptions(id, t, lang) {
   for (const c of list) {
     if (t < c.t0 || t > c.t1) continue;
     const text = c[lang] || c.en, maxW = DW * 0.88;
-    let size = 290 * (c.size || 1), words, space;
+    let size = Math.min(290, DW * 0.13) * (c.size || 1), words, space;
     const build = () => {
       ctx.font = `900 ${size}px "Inter Black", "Inter", "Helvetica Neue", Arial, sans-serif`;
       words = [];
