@@ -50,9 +50,14 @@ const CAPTIONS = {
   ],
   '12': [
     { t0: 0.1, t1: 1.2,  en: 'DAY ONE IS [[TODAY.]]', fr: 'LE JOUR 1, C\'EST [[AUJOURD\'HUI.]]', pos: 'bottom' },
-    { t0: 1.6, t1: 2.0,  en: 'LINK IN [[BIO]]', fr: 'LIEN EN [[BIO]]', pos: 'bottom', size: 0.6, noExit: true },
   ],
 };
+
+// Speech timing (voice-over by Sarah): [start, duration] in scene seconds, one per caption in order.
+const SPEECH = {"01": [[0.02, 0.881], [0.92, 0.59]], "02": [[0.35, 1.43], [2.25, 1.41], [4.15, 1.389]], "03": [[0.2, 1.209], [1.7, 1.126]], "04": [[0.3, 1.846], [2.15, 1.694]], "05": [[0.6, 1.085], [3.2, 1.461]], "06": [[0.1, 1.764]], "07": [[0.3, 1.161], [2.2, 0.754], [3.7, 0.714], [5.1, 1.163]], "08": [[0.12, 0.989], [1.2, 1.595]], "09": [[0.3, 1.013], [2.2, 1.477]], "10": [[0.3, 1.138], [2.7, 0.84], [4.6, 2.149]], "11": [[0.2, 1.552], [2.15, 1.671]], "12": [[0.1, 1.785]]};
+const SCENE_DUR = {"01": 2.0, "02": 6.0, "03": 3.0, "04": 4.0, "05": 6.0, "06": 2.0, "07": 7.0, "08": 3.0, "09": 4.0, "10": 7.0, "11": 4.0, "12": 2.0};
+for (const id in SPEECH) SPEECH[id].forEach(([a0, ad], i) => { const c = CAPTIONS[id][i]; c.a0 = a0; c.ad = ad; c.t0 = Math.max(0, a0 - 0.1); c.t1 = Math.min(SCENE_DUR[id] - 0.02, a0 + ad + 0.4); });
+for (const id in SPEECH) CAPTIONS[id].forEach((c, i, arr) => { if (arr[i + 1]) c.t1 = Math.min(c.t1, arr[i + 1].t0 - 0.02); });
 
 function drawCaptions(id, t, lang) {
   const list = CAPTIONS[id]; if (!list) return;
@@ -82,13 +87,15 @@ function drawCaptions(id, t, lang) {
     words.forEach(o => { const add = (cur.length ? space : 0) + o.wd; if (cw + add > maxW && cur.length) { lines.push(cur); cur = []; cw = 0; } cur.push(o); cw += (cur.length > 1 ? space : 0) + o.wd; });
     if (cur.length) lines.push(cur);
     const baseY = c.pos === 'bottom' ? DH - 230 - (lines.length - 1) * lineH : 400;
+    const wts = words.map(o => Math.max(1, o.w.replace(/[^A-Za-z0-9À-ÿ]/g, '').length)), wtot = wts.reduce((a, b) => a + b, 0);
+    let cumw = 0; words.forEach((o, i) => { o.ws = c.a0 !== undefined ? c.a0 + c.ad * (cumw / wtot) * 0.92 - 0.04 : c.t0 + i * 0.07; cumw += wts[i]; });
     const exit = c.noExit ? 0 : L.prog(t, c.t1 - 0.18, c.t1);
     let wi = 0;
     lines.forEach((ln, li) => {
       const total = ln.reduce((a, o, i) => a + o.wd + (i ? space : 0), 0);
       let x = DW / 2 - total / 2;
       ln.forEach(o => {
-        const p = L.clamp((t - c.t0 - wi * 0.07) / 0.24); wi++;
+        const p = L.clamp((t - o.ws) / 0.2); wi++;
         const s = p <= 0 ? 0 : ease(p, 2.0), y = baseY + li * lineH - exit * 36 - (1 - p) * 40;
         ctx.save(); ctx.globalAlpha = (1 - exit) * Math.min(1, p * 3);
         ctx.translate(x + o.wd / 2, y); ctx.scale(s, s);
