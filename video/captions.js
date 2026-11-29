@@ -53,8 +53,7 @@ const CAPTIONS = {
   ],
   '13': [
     { t0: 0, t1: 1, en: 'WANT THE [[GUIDE?]]', fr: 'TU VEUX LE [[GUIDE ?]]', y: 430 },
-    { t0: 0, t1: 1, en: 'COMMENT [[DAY ONE]]', fr: 'COMMENTE [[DAY ONE]]', y: 430, size: 1.25, hold: true },
-    { t0: 2.55, t1: 4.38, en: 'TO RECEIVE THE [[GUIDE]]', fr: 'POUR RECEVOIR LE [[GUIDE]]', y: 700, size: 0.8, stack: true, noExit: true },
+    { t0: 0, t1: 1, en: 'COMMENT [[DAY ONE]]', fr: 'COMMENTE [[DAY ONE]]', y: 430, size: 1.25, hold: true, noExit: true },
   ],
 };
 
