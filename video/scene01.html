@@ -6,10 +6,12 @@
 <style>html,body{margin:0;background:#000}canvas{display:block}</style>
 </head>
 <body>
-<canvas id="c" width="1440" height="2560"></canvas>
+<canvas id="c" width="1920" height="1080"></canvas>
 <script>
 // Scene 01 (0:00-0:02) - hook. Deterministic: render(t) draws the frame at time t (seconds).
-const W = 1440, H = 2560;
+// Output 1920x1080 (16:9). Drawing happens in a design space 2560 units tall; DW is its width.
+const PX_W = 1920, PX_H = 1080;
+const K = PX_H / 2560, DW = PX_W / K, DH = 2560;
 const ctx = document.getElementById('c').getContext('2d');
 const CREAM = '#F6F1EB', CREAM_DIM = '#CFC8BF', ORANGE = '#FF6A1A';
 
@@ -54,7 +56,7 @@ function glowStroke(color, blur, width, draw) {
   ctx.save();
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   ctx.strokeStyle = color; ctx.lineWidth = width;
-  ctx.shadowColor = 'rgba(246,241,235,0.95)'; ctx.shadowBlur = blur;
+  ctx.shadowColor = 'rgba(246,241,235,0.95)'; ctx.shadowBlur = blur * K;
   ctx.beginPath(); draw(); ctx.stroke();
   ctx.restore();
 }
@@ -64,10 +66,10 @@ function drawPhone(cx, cy, ang, t) {
   ctx.save();
   ctx.translate(cx, cy); ctx.rotate(ang);
   // body
-  ctx.shadowColor = 'rgba(246,241,235,0.9)'; ctx.shadowBlur = 40;
+  ctx.shadowColor = 'rgba(246,241,235,0.9)'; ctx.shadowBlur = 40 * K;
   ctx.fillStyle = '#0d0d0d'; ctx.strokeStyle = CREAM; ctx.lineWidth = 8;
   ctx.beginPath(); ctx.roundRect(-pw / 2, -ph / 2, pw, ph, 18); ctx.fill(); ctx.stroke();
-  ctx.shadowBlur = 0;
+  ctx.shadowBlur = 0 * K;
   // screen
   const sx = -pw / 2 + 9, sy = -ph / 2 + 12, sw = pw - 18, sh = ph - 24;
   const flick = (t > T_STOP && t < 1.0) ? (Math.sin(t * 400) > 0 ? 1 : 0.55) : 1;
@@ -113,7 +115,7 @@ function drawFigure(t, u, J) {
   drawPhone(px, py, ang, t);
   // head (solid, glowing)
   ctx.save();
-  ctx.shadowColor = 'rgba(246,241,235,0.95)'; ctx.shadowBlur = 55;
+  ctx.shadowColor = 'rgba(246,241,235,0.95)'; ctx.shadowBlur = 55 * K;
   ctx.fillStyle = CREAM;
   ctx.beginPath(); ctx.arc(J.head[0], J.head[1], 70, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
@@ -124,12 +126,12 @@ function drawGround(t) {
   const off = (t * 70) % 90; // slow continuous side-scroll
   ctx.save();
   ctx.lineCap = 'round';
-  ctx.shadowColor = 'rgba(246,241,235,0.9)'; ctx.shadowBlur = 22;
+  ctx.shadowColor = 'rgba(246,241,235,0.9)'; ctx.shadowBlur = 22 * K;
   ctx.strokeStyle = CREAM; ctx.lineWidth = 6;
-  ctx.beginPath(); ctx.moveTo(-1500, GY); ctx.lineTo(3000, GY); ctx.stroke();
-  ctx.shadowBlur = 10; ctx.lineWidth = 5; ctx.globalAlpha = 0.85;
+  ctx.beginPath(); ctx.moveTo(-5000, GY); ctx.lineTo(6000, GY); ctx.stroke();
+  ctx.shadowBlur = 10 * K; ctx.lineWidth = 5; ctx.globalAlpha = 0.85;
   ctx.beginPath();
-  for (let i = -20; i < 40; i++) {
+  for (let i = -60; i < 80; i++) {
     const x = i * 90 - off;
     const long = ((i % 5) + 5) % 5 === 0;
     ctx.moveTo(x, GY + 14); ctx.lineTo(x, GY + (long ? 58 : 36));
@@ -164,23 +166,23 @@ function drawHandPath() {
 function drawStopPulse(t) {
   const h = t - T_STOP;
   if (h < 0 || h > 0.7) return;
-  const cx = W / 2, cy = 1150;
+  const cx = DW / 2, cy = 1150;
   // screen flash
   const fl = 1 - clamp(h / 0.2);
-  if (fl > 0) { ctx.fillStyle = `rgba(255,106,26,${0.38 * fl})`; ctx.fillRect(0, 0, W, H); }
+  if (fl > 0) { ctx.fillStyle = `rgba(255,106,26,${0.38 * fl})`; ctx.fillRect(0, 0, DW, DH); }
   // shock rings
   for (let k = 0; k < 3; k++) {
     const p = clamp((h - k * 0.08) / 0.55);
     if (p <= 0 || p >= 1) continue;
     ctx.save();
     ctx.strokeStyle = ORANGE; ctx.lineWidth = 6 + 26 * (1 - p); ctx.globalAlpha = 0.9 * (1 - p);
-    ctx.shadowColor = ORANGE; ctx.shadowBlur = 50;
+    ctx.shadowColor = ORANGE; ctx.shadowBlur = 50 * K;
     ctx.beginPath(); ctx.arc(cx, cy, easeOutCubic(p) * 1300, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
   }
   // radial burst lines
   ctx.save();
-  ctx.strokeStyle = ORANGE; ctx.lineCap = 'round'; ctx.shadowColor = ORANGE; ctx.shadowBlur = 24;
+  ctx.strokeStyle = ORANGE; ctx.lineCap = 'round'; ctx.shadowColor = ORANGE; ctx.shadowBlur = 24 * K;
   const bp = clamp(h / 0.5);
   for (let i = 0; i < 28; i++) {
     const a = (i / 28) * Math.PI * 2 + 0.1;
@@ -202,14 +204,15 @@ function drawStopPulse(t) {
   ctx.save();
   ctx.translate(cx, cy); ctx.scale(sc * 1.6, sc * 1.6);
   ctx.globalAlpha = al;
-  ctx.fillStyle = ORANGE; ctx.shadowColor = 'rgba(255,106,26,0.95)'; ctx.shadowBlur = 90;
+  ctx.fillStyle = ORANGE; ctx.shadowColor = 'rgba(255,106,26,0.95)'; ctx.shadowBlur = 90 * K;
   drawHandPath(); drawHandPath();
   ctx.restore();
 }
 
 function render(t) {
   // background
-  ctx.fillStyle = '#060606'; ctx.fillRect(0, 0, W, H);
+  ctx.setTransform(K, 0, 0, K, 0, 0);
+  ctx.fillStyle = '#060606'; ctx.fillRect(0, 0, DW, DH);
 
   const u = poseU(t);
   const J = joints(u, t);
@@ -229,7 +232,7 @@ function render(t) {
   }
 
   ctx.save();
-  ctx.translate(W / 2 + sx, H / 2 + sy); ctx.scale(z, z); ctx.translate(-fx, -fy);
+  ctx.translate(DW / 2 + sx, DH / 2 + sy); ctx.scale(z, z); ctx.translate(-fx, -fy);
   drawPhoneLight(t, u);
   drawGround(t);
   drawFigure(t, u, J);
@@ -238,9 +241,12 @@ function render(t) {
   drawStopPulse(t);
 
   // vignette
-  const g = ctx.createRadialGradient(W / 2, H / 2, 650, W / 2, H / 2, 1750);
+  ctx.save();
+  ctx.translate(DW / 2, DH / 2); ctx.scale(DW / DH, 1); // elliptical vignette matching the 16:9 frame
+  const g = ctx.createRadialGradient(0, 0, 650, 0, 0, 1750);
   g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.75)');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = g; ctx.fillRect(-DH, -DH, 2 * DH, 2 * DH);
+  ctx.restore();
 }
 window.render = render;
 render(0);
