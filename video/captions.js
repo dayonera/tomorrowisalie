@@ -51,13 +51,18 @@ const CAPTIONS = {
   '12': [
     { t0: 0.1, t1: 1.2,  en: 'DAY ONE IS [[TODAY.]]', fr: 'LE JOUR 1, C\'EST [[AUJOURD\'HUI.]]', pos: 'bottom' },
   ],
+  '13': [
+    { t0: 0, t1: 1, en: 'WANT THE [[GUIDE?]]', fr: 'TU VEUX LE [[GUIDE ?]]', y: 430 },
+    { t0: 0, t1: 1, en: 'COMMENT [[DAY ONE]]', fr: 'COMMENTE [[DAY ONE]]', y: 430, size: 1.25, hold: true },
+    { t0: 2.55, t1: 4.38, en: 'TO RECEIVE THE [[GUIDE]]', fr: 'POUR RECEVOIR LE [[GUIDE]]', y: 700, size: 0.8, stack: true, noExit: true },
+  ],
 };
 
 // Speech timing (voice-over by Sarah): [start, duration] in scene seconds, one per caption in order.
-const SPEECH = {"01": [[0.02, 0.881], [0.92, 0.59]], "02": [[0.35, 1.43], [2.25, 1.41], [4.15, 1.389]], "03": [[0.2, 1.209], [1.7, 1.126]], "04": [[0.3, 1.846], [2.15, 1.694]], "05": [[0.6, 1.085], [3.2, 1.461]], "06": [[0.1, 1.764]], "07": [[0.3, 1.161], [2.2, 0.754], [3.7, 0.714], [5.1, 1.163]], "08": [[0.12, 0.989], [1.2, 1.595]], "09": [[0.3, 1.013], [2.2, 1.477]], "10": [[0.3, 1.138], [2.7, 0.84], [4.6, 2.149]], "11": [[0.2, 1.552], [2.15, 1.671]], "12": [[0.1, 1.785]]};
-const SCENE_DUR = {"01": 2.0, "02": 6.0, "03": 3.0, "04": 4.0, "05": 6.0, "06": 2.0, "07": 7.0, "08": 3.0, "09": 4.0, "10": 7.0, "11": 4.0, "12": 2.0};
-for (const id in SPEECH) SPEECH[id].forEach(([a0, ad], i) => { const c = CAPTIONS[id][i]; c.a0 = a0; c.ad = ad; c.t0 = Math.max(0, a0 - 0.1); c.t1 = Math.min(SCENE_DUR[id] - 0.02, a0 + ad + 0.4); });
-for (const id in SPEECH) CAPTIONS[id].forEach((c, i, arr) => { if (arr[i + 1]) c.t1 = Math.min(c.t1, arr[i + 1].t0 - 0.02); });
+const SPEECH = {"01": [[0.02, 0.881], [0.92, 0.59]], "02": [[0.35, 1.43], [2.25, 1.41], [4.15, 1.389]], "03": [[0.2, 1.209], [1.7, 1.126]], "04": [[0.3, 1.846], [2.15, 1.694]], "05": [[0.6, 1.085], [3.2, 1.461]], "06": [[0.1, 1.764]], "07": [[0.3, 1.161], [2.2, 0.754], [3.7, 0.714], [5.1, 1.163]], "08": [[0.12, 0.989], [1.2, 1.595]], "09": [[0.3, 1.013], [2.2, 1.477]], "10": [[0.3, 1.138], [2.7, 0.84], [4.6, 2.149]], "11": [[0.2, 1.552], [2.15, 1.671]], "12": [[0.1, 1.785]], "13": [[0.3, 0.79], [1.35, 1.12]]};
+const SCENE_DUR = {"01": 2.0, "02": 6.0, "03": 3.0, "04": 4.0, "05": 6.0, "06": 2.0, "07": 7.0, "08": 3.0, "09": 4.0, "10": 7.0, "11": 4.0, "12": 2.0, "13": 4.4};
+for (const id in SPEECH) SPEECH[id].forEach(([a0, ad], i) => { const c = CAPTIONS[id][i]; c.a0 = a0; c.ad = ad; c.t0 = Math.max(0, a0 - 0.1); c.t1 = Math.min(SCENE_DUR[id] - 0.02, a0 + ad + 0.4); if (c.hold) c.t1 = SCENE_DUR[id] - 0.02; });
+for (const id in SPEECH) CAPTIONS[id].forEach((c, i, arr) => { if (arr[i + 1] && !arr[i + 1].stack) c.t1 = Math.min(c.t1, arr[i + 1].t0 - 0.02); });
 
 function drawCaptions(id, t, lang) {
   const list = CAPTIONS[id]; if (!list) return;
@@ -86,7 +91,8 @@ function drawCaptions(id, t, lang) {
     const lines = []; let cur = [], cw = 0;
     words.forEach(o => { const add = (cur.length ? space : 0) + o.wd; if (cw + add > maxW && cur.length) { lines.push(cur); cur = []; cw = 0; } cur.push(o); cw += (cur.length > 1 ? space : 0) + o.wd; });
     if (cur.length) lines.push(cur);
-    const baseY = c.pos === 'bottom' ? DH - 230 - (lines.length - 1) * lineH : 400;
+    const baseY = c.y !== undefined ? c.y : c.pos === 'bottom' ? DH - 230 - (lines.length - 1) * lineH : 400;
+    const yy = c.y !== undefined ? c.y : null;
     const wts = words.map(o => Math.max(1, o.w.replace(/[^A-Za-z0-9À-ÿ]/g, '').length)), wtot = wts.reduce((a, b) => a + b, 0);
     let cumw = 0; words.forEach((o, i) => { o.ws = c.a0 !== undefined ? c.a0 + c.ad * (cumw / wtot) * 0.92 - 0.04 : c.t0 + i * 0.07; cumw += wts[i]; });
     const exit = c.noExit ? 0 : L.prog(t, c.t1 - 0.18, c.t1);
