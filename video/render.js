@@ -13,7 +13,7 @@ const fs = require('fs');
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
   page.on('pageerror', e => console.error('PAGE ERROR', id, e.message));
-  await page.goto('file://' + path.resolve(__dirname, 'scene.html') + '?s=' + id + (process.env.CAP_LANG ? '&lang=' + process.env.CAP_LANG : ''));
+  await page.goto('file://' + path.resolve(__dirname, process.env.PAGE || 'scene.html') + '?s=' + id + (process.env.CAP_LANG ? '&lang=' + process.env.CAP_LANG : '') + (process.env.QUERY ? '&' + process.env.QUERY : ''));
   const dur = await page.evaluate(() => window.DUR);
   if (sheet) {
     const times = a4.split(',').map(Number);
