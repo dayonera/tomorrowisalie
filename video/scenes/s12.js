@@ -21,7 +21,7 @@ window.render = function (t) {
     const fade = prog(t, 1.2, 1.5);
     ctx.save(); ctx.fillStyle = '#000'; ctx.globalAlpha = fade; ctx.fillRect(0, 0, DW, DH); ctx.restore();
     const e = easeOutCubic(prog(t, 1.45, 1.95)); if (e <= 0) return;
-    ctx.save(); ctx.translate(DW / 2, DH / 2 - 60); ctx.globalAlpha = e; ctx.scale(1.3 * (0.92 + 0.08 * e), 1.3 * (0.92 + 0.08 * e));
+    ctx.save(); ctx.translate(DW / 2, DH / 2 - 230); ctx.globalAlpha = e; ctx.scale(1.3 * (0.92 + 0.08 * e), 1.3 * (0.92 + 0.08 * e));
     L.stroke(ORANGE, 14, 50, () => ctx.arc(0, 0, 330, 0, 7));
     ctx.save(); ctx.beginPath(); ctx.arc(0, 0, 312, 0, 7); ctx.clip();
     L.fill(ORANGE, 60, () => ctx.arc(0, 70, 150, Math.PI, 0)); // rising sun

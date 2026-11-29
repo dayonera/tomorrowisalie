@@ -1,0 +1,105 @@
+// On-screen captions. Syntax: [[word]] = orange accent, {{word}} = gold accent.
+// pos: 'top' (default) or 'bottom' (used when the figure is near the top of the frame).
+const CAPTIONS = {
+  '01': [
+    { t0: 0.05, t1: 0.88, en: 'STILL [[SCROLLING?]]', fr: 'TOUJOURS EN TRAIN DE [[SCROLLER ?]]' },
+    { t0: 0.98, t1: 2.0,  en: '[[STOP.]]', fr: '[[STOP.]]' },
+  ],
+  '02': [
+    { t0: 0.3, t1: 1.85, en: 'ANOTHER [[PURCHASE.]]', fr: 'ENCORE UN [[ACHAT.]]' },
+    { t0: 2.2, t1: 3.75, en: 'ANOTHER [[PACKAGE.]]', fr: 'ENCORE UN [[COLIS.]]' },
+    { t0: 4.1, t1: 5.7,  en: 'ANOTHER [[AI TOOL.]]', fr: 'ENCORE UN [[OUTIL IA.]]' },
+  ],
+  '03': [
+    { t0: 0.15, t1: 1.45, en: 'SAVE IT FOR [[LATER.]]', fr: 'ON GARDE ÇA POUR [[PLUS TARD.]]' },
+    { t0: 1.65, t1: 2.95, en: 'THEN [[SLEEP.]]', fr: 'PUIS ON [[DORT.]]' },
+  ],
+  '04': [
+    { t0: 0.3, t1: 2.0,  en: 'SAVED. [[NEVER OPENED.]]', fr: 'SAUVEGARDÉ. [[JAMAIS OUVERT.]]' },
+    { t0: 2.2, t1: 3.95, en: 'A GRAVEYARD OF [[IDEAS.]]', fr: 'UN CIMETIÈRE D\'[[IDÉES.]]' },
+  ],
+  '05': [
+    { t0: 0.6, t1: 2.9,  en: '{{THEY STARTED.}}', fr: '{{EUX, ILS ONT COMMENCÉ.}}' },
+    { t0: 3.2, t1: 5.9,  en: 'YOU JUST [[WATCHED.]]', fr: 'TOI, TU AS [[REGARDÉ.]]' },
+  ],
+  '06': [
+    { t0: 0.1, t1: 1.95, en: 'HIDING BEHIND [[EXCUSES.]]', fr: 'CACHÉ DERRIÈRE DES [[EXCUSES.]]' },
+  ],
+  '07': [
+    { t0: 0.3, t1: 2.0,  en: 'I\'LL START [[TOMORROW.]]', fr: 'JE COMMENCE [[DEMAIN.]]' },
+    { t0: 2.2, t1: 3.5,  en: '[[TOMORROW.]]', fr: '[[DEMAIN.]]' },
+    { t0: 3.7, t1: 4.9,  en: '[[TOMORROW.]]', fr: '[[DEMAIN.]]' },
+    { t0: 5.1, t1: 6.95, en: 'YEARS [[PASS.]]', fr: 'LES ANNÉES [[PASSENT.]]' },
+  ],
+  '08': [
+    { t0: 0.15, t1: 0.95, en: 'SO GET UP.', fr: 'ALORS LÈVE-TOI.' },
+    { t0: 1.1,  t1: 3.0,  en: 'TOMORROW IS A [[LIE.]]', fr: 'DEMAIN EST UN [[MENSONGE.]]', pos: 'bottom' },
+  ],
+  '09': [
+    { t0: 0.3, t1: 2.0,  en: 'START [[SMALL.]]', fr: 'COMMENCE [[PETIT.]]' },
+    { t0: 2.2, t1: 3.95, en: '[[10 MINUTES]] IS ENOUGH.', fr: '[[10 MINUTES]] SUFFISENT.' },
+  ],
+  '10': [
+    { t0: 0.3, t1: 2.5,  en: 'WHILE THEY [[SCROLL…]]', fr: 'PENDANT QU\'ILS [[SCROLLENT…]]' },
+    { t0: 2.7, t1: 4.4,  en: 'YOU [[MOVE.]]', fr: 'TOI, TU [[AVANCES.]]' },
+    { t0: 4.6, t1: 6.95, en: 'TIME IS THE {{REAL PRICE.}}', fr: 'LE TEMPS EST LE {{VRAI PRIX.}}', pos: 'bottom' },
+  ],
+  '11': [
+    { t0: 0.2, t1: 1.45, en: 'PUT THE PHONE [[DOWN.]]', fr: 'POSE LE [[TÉLÉPHONE.]]' },
+    { t0: 2.15, t1: 3.95, en: 'ONE [[STEP]] IS ENOUGH.', fr: 'UN [[PAS]] SUFFIT.', pos: 'bottom' },
+  ],
+  '12': [
+    { t0: 0.1, t1: 1.2,  en: 'DAY ONE IS [[TODAY.]]', fr: 'LE JOUR 1, C\'EST [[AUJOURD\'HUI.]]', pos: 'bottom' },
+    { t0: 1.6, t1: 2.0,  en: 'LINK IN [[BIO]]', fr: 'LIEN EN [[BIO]]', pos: 'bottom', size: 0.6, noExit: true },
+  ],
+};
+
+function drawCaptions(id, t, lang) {
+  const list = CAPTIONS[id]; if (!list) return;
+  const ctx = L.ctx, DW = L.DW, DH = L.DH;
+  const ease = L.easeOutBack;
+  ctx.save(); ctx.setTransform(L.K, 0, 0, L.K, 0, 0);
+  for (const c of list) {
+    if (t < c.t0 || t > c.t1) continue;
+    const text = c[lang] || c.en, maxW = DW * 0.88;
+    let size = 290 * (c.size || 1), words, space;
+    const build = () => {
+      ctx.font = `900 ${size}px "Inter Black", "Inter", "Helvetica Neue", Arial, sans-serif`;
+      words = [];
+      text.split(/(\[\[.*?\]\]|\{\{.*?\}\})/).forEach(seg => {
+        if (!seg) return;
+        const col = seg.startsWith('[[') ? L.ORANGE : seg.startsWith('{{') ? L.GOLD : L.CREAM;
+        const raw = seg.replace(/^\[\[|\]\]$|^\{\{|\}\}$/g, '');
+        raw.split(/(\s+)/).forEach(w => { if (w.trim()) words.push({ w, col, wd: ctx.measureText(w).width }); });
+      });
+      space = ctx.measureText(' ').width;
+    };
+    build();
+    const one = words.reduce((a, o, i) => a + o.wd + (i ? space : 0), 0);
+    if (one > maxW) { size *= Math.max(0.72, maxW / one); build(); }
+    const lineH = size * 1.12;
+    const lines = []; let cur = [], cw = 0;
+    words.forEach(o => { const add = (cur.length ? space : 0) + o.wd; if (cw + add > maxW && cur.length) { lines.push(cur); cur = []; cw = 0; } cur.push(o); cw += (cur.length > 1 ? space : 0) + o.wd; });
+    if (cur.length) lines.push(cur);
+    const baseY = c.pos === 'bottom' ? DH - 230 - (lines.length - 1) * lineH : 400;
+    const exit = c.noExit ? 0 : L.prog(t, c.t1 - 0.18, c.t1);
+    let wi = 0;
+    lines.forEach((ln, li) => {
+      const total = ln.reduce((a, o, i) => a + o.wd + (i ? space : 0), 0);
+      let x = DW / 2 - total / 2;
+      ln.forEach(o => {
+        const p = L.clamp((t - c.t0 - wi * 0.07) / 0.24); wi++;
+        const s = p <= 0 ? 0 : ease(p, 2.0), y = baseY + li * lineH - exit * 36 - (1 - p) * 40;
+        ctx.save(); ctx.globalAlpha = (1 - exit) * Math.min(1, p * 3);
+        ctx.translate(x + o.wd / 2, y); ctx.scale(s, s);
+        ctx.lineJoin = 'round'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'center';
+        ctx.lineWidth = size * 0.13; ctx.strokeStyle = 'rgba(0,0,0,0.92)'; ctx.strokeText(o.w, 0, 0);
+        ctx.shadowColor = o.col === L.CREAM ? 'rgba(246,241,235,0.5)' : o.col; ctx.shadowBlur = (o.col === L.CREAM ? 24 : 60) * L.K;
+        ctx.fillStyle = o.col; ctx.fillText(o.w, 0, 0);
+        ctx.restore();
+        x += o.wd + space;
+      });
+    });
+  }
+  ctx.restore();
+}

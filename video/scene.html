@@ -7,4 +7,9 @@
   const id = new URLSearchParams(location.search).get('s') || '01';
   document.write('<script src="scenes/s' + id + '.js"><\/script>');
 </script>
+<script src="captions.js"></script>
+<script>
+  const lang = new URLSearchParams(location.search).get('lang');
+  if (lang) { const base = window.render; window.render = t => { base(t); drawCaptions(id, t, lang); }; }
+</script>
 </body></html>
